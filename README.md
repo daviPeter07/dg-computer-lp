@@ -25,4 +25,6 @@ O formulário de contato não tem servidor: o botão Enviar abre o WhatsApp da D
 
 ## Publicação
 
-O build é estático: publique `dist/dg-computer-lp/browser` em qualquer hospedagem. Para endereços que não existem, sirva `index.csr.html`, que mostra a página "não encontrada".
+Na Vercel, o `vercel.json` já define o build estático e gera o `404.html` a partir de `index.csr.html`.
+
+Em outra hospedagem, publique `dist/dg-computer-lp/browser` e sirva `index.csr.html`, com status 404, para endereços que não existem.
