@@ -81,4 +81,5 @@ O site oficial fica na HostGator, em `public_html/dg`, a mesma pasta do domínio
 
   Para ligar a publicação, crie a variável de repositório `HOSTGATOR_ATIVO` com `true`.
 
-- **Vercel:** o `vercel.json` define o build estático e o fallback dos itens novos da loja.
+- **Vercel:** só para as prévias. O `vercel.json` define o build estático e o fallback dos itens novos da loja, e manda `X-Robots-Tag: noindex` em tudo, para o Google não indexar as cópias em `*.vercel.app`.
+- **Google Search Console:** o domínio é verificado pelo arquivo `public/google4e6987bb2e1b99cd.html`. Não apague esse arquivo, ou a verificação cai.

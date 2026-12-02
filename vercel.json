@@ -3,6 +3,12 @@
   "framework": null,
   "buildCommand": "pnpm build",
   "outputDirectory": "dist/dg-computer-lp/browser",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ],
   "rewrites": [
     {
       "source": "/loja/(produto|servico)/:id",
