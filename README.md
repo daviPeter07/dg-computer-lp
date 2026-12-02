@@ -33,15 +33,15 @@ Regra: o que é usado em um lugar só fica na pasta dele. Só sobe para `core` o
 
 ## Páginas
 
-| Rota | Conteúdo |
-| --- | --- |
-| `/` | Início: serviços, manutenção e diferenciais |
-| `/sobre` | Quem somos, áreas de atuação, diferenciais e portfólio de sites |
-| `/historia` | Linha do tempo e montagens de PC Gamer |
-| `/loja` | Produtos e serviços do Operis, com busca, filtros e sacola |
-| `/loja/produto/:id` e `/loja/servico/:id` | Página do item, com "Adicionar ao carrinho" e "Comprar agora" |
-| `/faq` | Perguntas frequentes |
-| `/contato` | Canais, mapa e formulário |
+| Rota                                      | Conteúdo                                                        |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| `/`                                       | Início: serviços, manutenção e diferenciais                     |
+| `/sobre`                                  | Quem somos, áreas de atuação, diferenciais e portfólio de sites |
+| `/historia`                               | Linha do tempo e montagens de PC Gamer                          |
+| `/loja`                                   | Produtos e serviços do Operis, com busca, filtros e sacola      |
+| `/loja/produto/:id` e `/loja/servico/:id` | Página do item, com "Adicionar ao carrinho" e "Comprar agora"   |
+| `/faq`                                    | Perguntas frequentes                                            |
+| `/contato`                                | Canais, mapa e formulário                                       |
 
 Telefone, endereço e redes ficam em `src/app/core/empresa.ts`.
 
@@ -58,6 +58,27 @@ A loja segue a loja Clássica do Operis (mesmos textos, filtros, sacola e regras
 
 ## Publicação
 
-Na Vercel, o `vercel.json` já define o build estático e gera o `404.html` a partir de `index.csr.html`.
+O site oficial fica na HostGator, em `public_html/dg`, a mesma pasta do domínio onde o Operis roda (`/operis`). A Vercel fica para as prévias dos PRs.
 
-Em outra hospedagem, publique `dist/dg-computer-lp/browser` e sirva `index.csr.html`, com status 404, para endereços que não existem.
+- **HostGator:** o workflow `publicar-hostgator.yml` segue o deploy do Operis. Ele gera o build, envia um zip por FTPS para a pasta do domínio e chama `deploy/publicar.php` no servidor, que troca os arquivos. Roda a cada push na `main`, todo dia às 5h de Manaus (para itens novos da loja) e quando é rodado à mão.
+- **O que o `publicar.php` faz:**
+  - troca só o que o site publica (lista em `.publicado.json`) e apaga o que saiu do build;
+  - não mexe em `operis`, `.well-known`, `cgi-bin` nem em outros arquivos que já estavam no servidor;
+  - mantém no `.htaccess` novo os blocos gerados pelo cPanel. A versão do PHP fica ali, e o Operis herda essa versão.
+- **O `deploy/.htaccess`:**
+  - força `https://www`;
+  - serve as páginas sem barra no fim;
+  - manda itens novos da loja para `index.csr.html`;
+  - usa o `404.html` para endereços que não existem;
+  - mantém `index.php` como índice para o `/operis/`. As regras de rewrite não valem dentro de `/operis`.
+  - redireciona as páginas do site antigo (`about.html`, `contato.html`, `servicos.html`...) para as novas e tira do ar `sendmail.php`, `teste/` e `error_log`.
+- **SEO:** o `pnpm build` roda `scripts/pos-build.mjs`, que gera o `404.html` e o `sitemap.xml` com todas as páginas pré-renderizadas. O `public/robots.txt` traz também as regras do Operis, porque buscadores só leem o da raiz do domínio, e aponta os dois sitemaps. O `public/llms.txt` resume a empresa para assistentes de IA.
+- **Configuração no GitHub:** em Settings → Environments → `production`, os mesmos secrets do Operis:
+  - `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` e `FTP_PORT` (opcional), iguais aos do Operis;
+  - `FTP_WEB_PATH` = `public_html/dg`;
+  - `DEPLOY_TOKEN`, novo, diferente do token do Operis;
+  - `DEPLOY_URL` = `https://www.dgcomputer.com.br/_publicar.php`.
+
+  Para ligar a publicação, crie a variável de repositório `HOSTGATOR_ATIVO` com `true`.
+
+- **Vercel:** o `vercel.json` define o build estático e o fallback dos itens novos da loja.

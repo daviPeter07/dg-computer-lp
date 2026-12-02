@@ -1,0 +1,117 @@
+name: Publicar na HostGator
+
+# Mesmo esquema do deploy do Operis: gera o site, envia um zip por FTPS para a pasta
+# do domínio e chama deploy/publicar.php no servidor, que troca os arquivos (o cPanel
+# não tem SSH). Só mexe no que o próprio site publica: a pasta operis fica intacta.
+#
+# Fica desligado até a variável HOSTGATOR_ATIVO valer "true".
+#
+# Secrets (environment "production"):
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_PORT (opcional, padrão 21)
+#                  os mesmos do Operis
+#   FTP_WEB_PATH   caminho FTP da pasta do domínio (ex.: public_html/dg)
+#   DEPLOY_TOKEN   texto aleatório longo, diferente do token do Operis
+#   DEPLOY_URL     https://www.dgcomputer.com.br/_publicar.php
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Todo dia às 5h de Manaus, para itens novos da loja ganharem página própria
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build e publicação
+    if: vars.HOSTGATOR_ATIVO == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Package release
+        working-directory: dist/dg-computer-lp/browser
+        run: |
+          cp "$GITHUB_WORKSPACE/deploy/.htaccess" .htaccess
+          printf '{"commit":"%s","built_at":"%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > .publicado.json
+          zip -qr "$GITHUB_WORKSPACE/_publicar.zip" .
+          ls -lh "$GITHUB_WORKSPACE/_publicar.zip"
+
+      - name: Prepare receiver
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          test -n "$DEPLOY_TOKEN" || { echo "Secret DEPLOY_TOKEN ausente"; exit 1; }
+          token_hash=$(printf '%s' "$DEPLOY_TOKEN" | sha256sum | cut -d' ' -f1)
+          sed -e "s|__DEPLOY_TOKEN_SHA256__|$token_hash|" deploy/publicar.php > _publicar.php
+          php -l _publicar.php
+
+      - name: Upload over FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT || '21' }}
+          FTP_WEB_PATH: ${{ secrets.FTP_WEB_PATH }}
+        run: |
+          test -n "$FTP_WEB_PATH" || { echo "Secret FTP_WEB_PATH ausente"; exit 1; }
+          upload() {
+            # --insecure: shared cPanel hosts often serve a certificate for another hostname
+            curl --fail --silent --show-error --ssl-reqd --insecure --ftp-create-dirs \
+              --retry 3 --user "$FTP_USERNAME:$FTP_PASSWORD" \
+              -T "$1" "ftp://$FTP_SERVER:$FTP_PORT/$2"
+          }
+          upload _publicar.zip "${FTP_WEB_PATH%/}/_publicar.zip"
+          upload _publicar.php "${FTP_WEB_PATH%/}/_publicar.php"
+
+      - name: Run deploy on server
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          status=$(curl --silent --show-error --max-time 600 -o response.json -w '%{http_code}' \
+            -A 'DgSiteDeploy/1.0' --data-urlencode "token=$DEPLOY_TOKEN" "$DEPLOY_URL")
+          sed 's/\\n/\n/g' response.json
+          echo
+          test "$status" = "200" || { echo "Deploy falhou: HTTP $status"; exit 1; }
+
+      - name: Healthcheck
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+        run: |
+          base="${DEPLOY_URL%/_publicar.php}"
+          falhou=0
+          # O site e o Operis, que divide a pasta e o .htaccess com ele
+          for caminho in / /sobre /loja /operis/ /operis/up; do
+            code=$(curl -k -s -o /dev/null -w '%{http_code}' "$base$caminho")
+            echo "$caminho: HTTP $code"
+            test "$code" = "200" || falhou=1
+          done
+          exit $falhou

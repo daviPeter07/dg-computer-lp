@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "pnpm build && cp dist/dg-computer-lp/browser/index.csr.html dist/dg-computer-lp/browser/404.html",
+  "buildCommand": "pnpm build",
   "outputDirectory": "dist/dg-computer-lp/browser",
   "rewrites": [
     {

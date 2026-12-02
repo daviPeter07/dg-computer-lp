@@ -1,0 +1,22 @@
+# DG Computer: https://www.dgcomputer.com.br
+# Buscadores só leem o robots.txt da raiz do domínio, então as regras do Operis
+# (que roda em /operis) também ficam aqui, iguais às de /operis/robots.txt.
+
+User-agent: *
+Allow: /
+
+# Operis
+Allow: /operis/$
+Allow: /operis/login
+Allow: /operis/og-image.png
+Allow: /operis/llms.txt
+Allow: /operis/loja/
+Disallow: /operis/dashboard
+Disallow: /operis/api/
+Disallow: /operis/_deploy.php
+
+# Publicação do site
+Disallow: /_publicar.php
+
+Sitemap: https://www.dgcomputer.com.br/sitemap.xml
+Sitemap: https://www.dgcomputer.com.br/operis/sitemap.xml
