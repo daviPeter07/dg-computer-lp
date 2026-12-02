@@ -56,6 +56,22 @@ A loja segue a loja Clássica do Operis (mesmos textos, filtros, sacola e regras
 - **Sacola:** fica no navegador (`localStorage`, mesma chave do Operis) e confere os preços com a API ao abrir. O pedido vai numa única mensagem para o WhatsApp do site (`core/empresa.ts`), não para o número configurado no Operis.
 - **SEO:** o build pré-renderiza a lista e cada item; no navegador, tudo é buscado de novo, então os preços ficam atuais. Item criado depois do build abre normalmente, mas só ganha HTML próprio no build seguinte. Se o Operis estiver fora do ar no build, o site é publicado sem esse HTML.
 
+## Imagens
+
+Fotos em `public/images`, em WebP 1000×750 (4:3, o recorte usado nas páginas). As dos serviços vêm do Unsplash, com licença de uso comercial sem crédito obrigatório:
+
+| Arquivo                      | Foto                                    |
+| ---------------------------- | --------------------------------------- |
+| `manutencao/preventiva.webp` | https://unsplash.com/photos/0-3Pj0vXhQY |
+| `manutencao/corretiva.webp`  | https://unsplash.com/photos/fxKvHGDICcQ |
+| `manutencao/upgrade.webp`    | https://unsplash.com/photos/y4_xZ3cs96w |
+| `manutencao/bios.webp`       | https://unsplash.com/photos/Epaox6ktDE0 |
+| `servicos/suporte-ti.webp`   | https://unsplash.com/photos/40XgDxBfYXM |
+| `servicos/consultoria.webp`  | https://unsplash.com/photos/7RWBSYA9Rro |
+| `servicos/pc-gamer.webp`     | https://unsplash.com/photos/EOAKUQcsFIU |
+
+Os flyers de PC Gamer (`pc-gamer/`) e os prints do portfólio (`portfolio/`) são da DG Computer.
+
 ## Publicação
 
 O site oficial fica na HostGator, em `public_html/dg`, a mesma pasta do domínio onde o Operis roda (`/operis`). A Vercel fica para as prévias dos PRs.
