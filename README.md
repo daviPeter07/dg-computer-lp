@@ -38,8 +38,8 @@ Regra: o que é usado em um lugar só fica na pasta dele. Só sobe para `core` o
 | `/` | Início: serviços, manutenção e diferenciais |
 | `/sobre` | Quem somos, áreas de atuação, diferenciais e portfólio de sites |
 | `/historia` | Linha do tempo e montagens de PC Gamer |
-| `/loja` | Produtos e serviços do Operis, com busca e filtros |
-| `/loja/produto/:id` e `/loja/servico/:id` | Detalhe do item; a compra termina no Operis |
+| `/loja` | Produtos e serviços do Operis, com busca, filtros e sacola |
+| `/loja/produto/:id` e `/loja/servico/:id` | Página do item, com "Adicionar ao carrinho" e "Comprar agora" |
 | `/faq` | Perguntas frequentes |
 | `/contato` | Canais, mapa e formulário |
 
@@ -49,9 +49,12 @@ O formulário de contato não tem servidor: o botão Enviar abre o WhatsApp da D
 
 ## Loja
 
-Os itens vêm da API pública do Operis (`src/app/features/loja/data/operis-api.ts`), sem chave. O build pré-renderiza cada item para o SEO, e o navegador busca o catálogo de novo ao abrir, então preço e itens ficam sempre atuais. Item criado depois do build abre normalmente, mas só ganha HTML próprio no build seguinte. Se o Operis estiver fora do ar durante o build, o site é publicado sem esse HTML.
+A loja segue a loja Clássica do Operis (mesmos textos, filtros, sacola e regras), portada para Angular em `src/app/features/loja`.
 
-A busca e os filtros rodam no navegador sobre o catálogo inteiro. Com muitas centenas de itens, vale passar a filtrar pela API.
+- **Dados:** API pública do Operis (`data/operis-api.ts`), sem chave. Nome, cor e logo da loja também vêm de lá.
+- **Lista:** busca, filtros e contagens são feitos pela API, como no Operis. Os filtros ficam na URL (`?busca=`, `?categorias=`, `?marcas=`, `?tipo=`, `?preco=`, `?ordem=`).
+- **Sacola:** fica no navegador (`localStorage`, mesma chave do Operis) e confere os preços com a API ao abrir. O pedido vai numa única mensagem para o WhatsApp do site (`core/empresa.ts`), não para o número configurado no Operis.
+- **SEO:** o build pré-renderiza a lista e cada item; no navegador, tudo é buscado de novo, então os preços ficam atuais. Item criado depois do build abre normalmente, mas só ganha HTML próprio no build seguinte. Se o Operis estiver fora do ar no build, o site é publicado sem esse HTML.
 
 ## Publicação
 
