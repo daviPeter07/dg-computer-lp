@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  Fonte da imagem de compartilhamento (public/og-image.png, 1200×630).
+  Para gerar de novo: node scripts/og-image.mjs
+-->
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Unbounded';
+        src: url('../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2')
+          format('woff2');
+        font-weight: 200 900;
+      }
+      @font-face {
+        font-family: 'Instrument Sans';
+        src: url('../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2')
+          format('woff2');
+        font-weight: 400 700;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #0e0e0e;
+        color: #f3f3f1;
+      }
+
+      .marca {
+        display: flex;
+        align-items: flex-end;
+        gap: 26px;
+      }
+
+      /* Mesmo símbolo de src/app/shared/ui/dg-mark */
+      svg {
+        height: 150px;
+        width: auto;
+      }
+
+      .nome {
+        font: 600 84px/0.9 'Unbounded';
+        letter-spacing: -0.035em;
+      }
+
+      p {
+        margin-top: 44px;
+        font: 500 30px/1 'Instrument Sans';
+        color: #a3a3a0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="marca">
+      <svg viewBox="28 0 68 116" fill="none">
+        <rect x="76.5" y="4" width="11" height="29" rx="5.5" fill="#f69323" />
+        <circle cx="62" cy="58" r="22.5" stroke="#f3f3f1" stroke-width="11" />
+        <path
+          d="M39.99 90.68 A22.5 22.5 0 0 0 84.01 90.68"
+          stroke="#f3f3f1"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span class="nome">dg computer</span>
+    </div>
+    <p>Manutenção, suporte de TI e PC Gamer em Manaus</p>
+  </body>
+</html>

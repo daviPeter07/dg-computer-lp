@@ -88,7 +88,7 @@ O site oficial fica na HostGator, em `public_html/dg`, a mesma pasta do domínio
   - usa o `404.html` para endereços que não existem;
   - mantém `index.php` como índice para o `/operis/`. As regras de rewrite não valem dentro de `/operis`.
   - redireciona as páginas do site antigo (`about.html`, `contato.html`, `servicos.html`...) para as novas e tira do ar `sendmail.php`, `teste/` e `error_log`.
-- **SEO:** o `pnpm build` roda `scripts/pos-build.mjs`, que gera o `404.html` e o `sitemap.xml` com todas as páginas pré-renderizadas. O `public/robots.txt` traz também as regras do Operis, porque buscadores só leem o da raiz do domínio, e aponta os dois sitemaps. O `public/llms.txt` resume a empresa para assistentes de IA.
+- **SEO:** o `pnpm build` roda `scripts/pos-build.mjs`, que gera o `404.html` e o `sitemap.xml` com todas as páginas pré-renderizadas. O `public/robots.txt` traz também as regras do Operis, porque buscadores só leem o da raiz do domínio, e aponta os dois sitemaps. O `public/llms.txt` resume a empresa para assistentes de IA. A imagem que acompanha os links (`public/og-image.png`, 1200×630) sai de `scripts/og-image.html`; para gerar de novo, rode `node scripts/og-image.mjs`. Os itens da loja com foto usam a própria foto.
 - **Configuração no GitHub:** em Settings → Environments → `production`, os mesmos secrets do Operis:
   - `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` e `FTP_PORT` (opcional), iguais aos do Operis;
   - `FTP_WEB_PATH` = `public_html/dg`;

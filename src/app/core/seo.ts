@@ -3,6 +3,14 @@ import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
 const tituloPadrao = 'DG Computer · Manutenção, suporte de TI e PC Gamer em Manaus';
+/** Imagem de compartilhamento gerada por scripts/og-image.mjs. Precisa ser endereço completo. */
+const imagemPadrao = {
+  url: 'https://www.dgcomputer.com.br/og-image.png',
+  largura: '1200',
+  altura: '630',
+  alt: 'DG Computer: manutenção, suporte de TI e PC Gamer em Manaus',
+};
+
 const descricaoPadrao =
   'Manutenção de computadores e notebooks, suporte de TI, consultoria, redes e PC Gamer no Coroado, em Manaus. Atendimento também a domicílio.';
 
@@ -35,8 +43,17 @@ export class Seo extends TitleStrategy {
     this.meta.updateTag({ property: 'og:title', content: tituloCompleto });
     this.meta.updateTag({ property: 'og:description', content: descricao });
 
-    if (imagem) this.meta.updateTag({ property: 'og:image', content: imagem });
-    else this.meta.removeTag('property="og:image"');
+    // Página sem imagem própria (todas, menos os itens da loja com foto) usa a do site
+    this.meta.updateTag({ property: 'og:image', content: imagem ?? imagemPadrao.url });
+    if (imagem) {
+      this.meta.removeTag('property="og:image:width"');
+      this.meta.removeTag('property="og:image:height"');
+      this.meta.removeTag('property="og:image:alt"');
+    } else {
+      this.meta.updateTag({ property: 'og:image:width', content: imagemPadrao.largura });
+      this.meta.updateTag({ property: 'og:image:height', content: imagemPadrao.altura });
+      this.meta.updateTag({ property: 'og:image:alt', content: imagemPadrao.alt });
+    }
 
     if (indexar) this.meta.removeTag('name="robots"');
     else this.meta.updateTag({ name: 'robots', content: 'noindex' });
