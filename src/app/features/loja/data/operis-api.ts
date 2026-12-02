@@ -2,95 +2,85 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, forkJoin, map, Observable, of, switchMap, timeout } from 'rxjs';
 
-import { Item } from './item';
+import { Facetas, ItemLoja, Loja, PaginaItens } from './modelos';
 
-const BASE = 'https://www.dgcomputer.com.br/operis';
-const LOJA = 'dg-computer';
+const BASE = 'https://www.dgcomputer.com.br/operis/api/public/stores/dg-computer';
 /** Maior página aceita pela API. */
-const POR_PAGINA = 48;
+const MAIOR_PAGINA = 48;
+const ESPERA_MAXIMA = 15_000;
 
-/** Campos da API pública do Operis usados pelo site. */
-interface ItemOperis {
-  kind: 'product' | 'service';
-  id: number;
-  name: string;
-  ref: string | null;
-  description: string | null;
-  price: number;
-  category: string | null;
-  brand: string | null;
-  images: { url: string; thumb_url: string }[];
-  best_seller: boolean;
-}
+type Params = Record<string, string | number>;
 
-interface PaginaOperis {
-  data: ItemOperis[];
-  meta: { last_page: number };
-}
-
-function paraItem(item: ItemOperis): Item {
-  return {
-    tipo: item.kind === 'service' ? 'servico' : 'produto',
-    id: item.id,
-    nome: item.name,
-    codigo: item.ref,
-    descricao: item.description?.trim() || null,
-    preco: Number(item.price),
-    categoria: item.category,
-    marca: item.brand,
-    fotos: item.images.map((f) => ({ url: f.url, miniatura: f.thumb_url })),
-    maisVendido: item.best_seller,
-  };
-}
-
-/** Página do item no Operis, onde ficam a sacola e o fechamento do pedido. */
-export function linkCompra(item: Pick<Item, 'tipo' | 'id'>) {
-  return `${BASE}/loja/${LOJA}/${item.tipo}/${item.id}`;
+interface Opcoes {
+  /** Reaproveita a resposta do build na hidratação (só para o que foi pré-renderizado). */
+  doBuild?: boolean;
 }
 
 /**
- * Pré-renderizar dezenas de páginas pediria o catálogo dezenas de vezes, e a
- * API limita as requisições. No build, o catálogo é lido uma vez por processo.
+ * O build pré-renderiza dezenas de páginas e a API limita as requisições:
+ * a loja e o catálogo são lidos uma vez por processo.
  */
-let catalogoDoBuild: Promise<Item[]> | undefined;
+let lojaDoBuild: Promise<Loja | null> | undefined;
+let catalogoDoBuild: Promise<ItemLoja[]> | undefined;
 
-/** Leitura do catálogo público da DG no Operis. A API é pública e só de leitura. */
+/** API pública da loja da DG no Operis (sem login, só leitura). */
 @Injectable({ providedIn: 'root' })
 export class OperisApi {
   private readonly http = inject(HttpClient);
 
-  /** Catálogo completo, sempre atual (não reaproveita a resposta do build). */
-  catalogo(): Observable<Item[]> {
-    return this.pagina(1).pipe(
+  loja(): Observable<Loja> {
+    return this.get<{ data: Loja }>('', {}).pipe(map((r) => r.data));
+  }
+
+  /** Tipos, categorias, marcas e faixas de preço, contados com os filtros atuais. */
+  facetas(params: Params, opcoes: Opcoes = {}): Observable<Facetas> {
+    return this.get<{ data: Facetas }>('/filters', params, opcoes).pipe(map((r) => r.data));
+  }
+
+  /** Produtos e serviços numa lista só, ou os itens de uma sacola (`product_ids`, `service_ids`). */
+  itens(params: Params, opcoes: Opcoes = {}): Observable<PaginaItens> {
+    return this.get<PaginaItens>('/items', { per_page: 24, ...params }, opcoes).pipe(
+      map((pagina) => ({
+        data: pagina.data.map((item) => ({ ...item, price: Number(item.price) })),
+        meta: pagina.meta,
+      })),
+    );
+  }
+
+  /** Todos os itens, página a página. */
+  catalogo(): Observable<ItemLoja[]> {
+    const pagina = (page: number) => this.itens({ sort: 'name', per_page: MAIOR_PAGINA, page });
+    return pagina(1).pipe(
       switchMap((primeira) =>
         primeira.meta.last_page > 1
           ? forkJoin([
               of(primeira),
-              ...Array.from({ length: primeira.meta.last_page - 1 }, (_, i) => this.pagina(i + 2)),
+              ...Array.from({ length: primeira.meta.last_page - 1 }, (_, i) => pagina(i + 2)),
             ])
           : of([primeira]),
       ),
-      map((paginas) => paginas.flatMap((p) => p.data.map(paraItem))),
+      map((paginas) => paginas.flatMap((p) => p.data)),
     );
   }
 
-  /**
-   * Catálogo usado na pré-renderização. Se o Operis falhar, o site é publicado
-   * mesmo assim e a loja carrega no navegador.
-   */
-  catalogoDoBuild(): Promise<Item[]> {
+  /** Se o Operis falhar no build, o site é publicado mesmo assim e a loja carrega no navegador. */
+  lojaDoBuild(): Promise<Loja | null> {
+    return (lojaDoBuild ??= firstValueFrom(this.loja()).catch((erro: unknown) => {
+      console.warn('Loja não pré-renderizada: não foi possível ler a loja no Operis.', erro);
+      return null;
+    }));
+  }
+
+  catalogoDoBuild(): Promise<ItemLoja[]> {
     return (catalogoDoBuild ??= firstValueFrom(this.catalogo()).catch((erro: unknown) => {
       console.warn('Loja não pré-renderizada: não foi possível ler o catálogo do Operis.', erro);
       return [];
     }));
   }
 
-  private pagina(numero: number) {
+  private get<T>(caminho: string, params: Params, { doBuild = false }: Opcoes = {}) {
     return this.http
-      .get<PaginaOperis>(`${BASE}/api/public/stores/${LOJA}/items`, {
-        params: { sort: 'name', per_page: POR_PAGINA, page: numero },
-        transferCache: false,
-      })
-      .pipe(timeout(15_000));
+      .get<T>(`${BASE}${caminho}`, { params, transferCache: doBuild })
+      .pipe(timeout(ESPERA_MAXIMA));
   }
 }

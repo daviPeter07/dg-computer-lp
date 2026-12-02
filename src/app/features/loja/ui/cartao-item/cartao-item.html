@@ -1,0 +1,41 @@
+@let i = item();
+<a
+  [routerLink]="rota()"
+  class="block h-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-4"
+>
+  <div class="group relative flex h-full flex-col">
+    @if (i.best_seller) {
+      <app-fita-mais-vendido class="absolute top-3 left-0 z-10 rounded-r-md px-2.5 py-1" />
+    }
+    @if (i.thumb_url) {
+      <img
+        [src]="i.thumb_url"
+        [alt]="i.name"
+        loading="lazy"
+        decoding="async"
+        class="aspect-square w-full rounded-lg bg-neutral-100 object-cover transition-opacity group-hover:opacity-90"
+      />
+    } @else {
+      <app-foto-vazia
+        icone="size-10 sm:size-12"
+        class="aspect-square rounded-lg transition-colors group-hover:bg-neutral-200/70"
+      />
+    }
+    <div class="flex flex-1 flex-col pt-3">
+      @if (comTipo()) {
+        <app-selo-tipo [tipo]="i.kind" class="mb-1.5" />
+      }
+      @if (i.brand) {
+        <p class="truncate text-xs font-medium text-neutral-500">{{ i.brand }}</p>
+      }
+      <p
+        class="mt-0.5 line-clamp-2 text-sm leading-snug text-neutral-900 group-hover:underline group-hover:underline-offset-2"
+      >
+        {{ i.name }}
+      </p>
+      <p class="mt-auto pt-2 text-base font-semibold text-neutral-900">
+        {{ i.price | currency: 'BRL' }}
+      </p>
+    </div>
+  </div>
+</a>

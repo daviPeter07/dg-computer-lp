@@ -1,5 +1,6 @@
 import { isPlatformServer } from '@angular/common';
 import {
+  computed,
   inject,
   Injectable,
   makeStateKey,
@@ -10,28 +11,35 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { Item } from './item';
+import { corDaLoja } from './cor';
+import { ItemLoja, Loja } from './modelos';
 import { OperisApi } from './operis-api';
 
-const CHAVE = makeStateKey<Item[]>('catalogo');
+const CHAVE_LOJA = makeStateKey<Loja | null>('loja');
+const CHAVE_ITENS = makeStateKey<ItemLoja[]>('loja-itens');
 
 type Estado = 'carregando' | 'pronto' | 'erro';
 
 /**
- * Estado do catálogo compartilhado pelas páginas da loja. Começa com os itens
- * que vieram no HTML pré-renderizado e, no navegador, busca a versão atual
- * para o preço mostrado nunca ser o do último build.
+ * Dados da loja (nome, cor, logo) e o catálogo usado nas páginas de item.
+ * Começa com o que veio no HTML pré-renderizado e, no navegador, busca a versão
+ * atual para o preço mostrado nunca ser o do último build.
  */
 @Injectable({ providedIn: 'root' })
-export class Catalogo {
+export class DadosLoja {
   private readonly api = inject(OperisApi);
   private readonly transferState = inject(TransferState);
 
-  private readonly _itens = signal(this.transferState.get(CHAVE, []));
+  private readonly _loja = signal(this.transferState.get(CHAVE_LOJA, null));
+  private readonly _itens = signal(this.transferState.get(CHAVE_ITENS, []));
   private readonly _estado = signal<Estado>(this._itens().length ? 'pronto' : 'carregando');
 
+  readonly loja = this._loja.asReadonly();
   readonly itens = this._itens.asReadonly();
   readonly estado = this._estado.asReadonly();
+  readonly cor = computed(() => corDaLoja(this._loja()?.color));
+  readonly comServicos = computed(() => this._loja()?.has_services ?? true);
+  readonly nome = computed(() => this._loja()?.name ?? 'DG Computer');
 
   constructor() {
     if (isPlatformServer(inject(PLATFORM_ID))) {
@@ -44,7 +52,12 @@ export class Catalogo {
   async carregar() {
     if (!this._itens().length) this._estado.set('carregando');
     try {
-      this._itens.set(await firstValueFrom(this.api.catalogo()));
+      const [loja, itens] = await Promise.all([
+        firstValueFrom(this.api.loja()),
+        firstValueFrom(this.api.catalogo()),
+      ]);
+      this._loja.set(loja);
+      this._itens.set(itens);
       this._estado.set('pronto');
     } catch (erro) {
       console.error(erro);
@@ -54,10 +67,12 @@ export class Catalogo {
   }
 
   private async carregarDoBuild() {
-    const itens = await this.api.catalogoDoBuild();
+    const [loja, itens] = await Promise.all([this.api.lojaDoBuild(), this.api.catalogoDoBuild()]);
+    this._loja.set(loja);
+    this.transferState.set(CHAVE_LOJA, loja);
     if (!itens.length) return;
     this._itens.set(itens);
     this._estado.set('pronto');
-    this.transferState.set(CHAVE, itens);
+    this.transferState.set(CHAVE_ITENS, itens);
   }
 }

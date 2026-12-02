@@ -1,0 +1,18 @@
+<form role="search" (submit)="enviar($event)">
+  <label class="relative block">
+    <span class="sr-only">{{ rotulos.buscaRotulo }}</span>
+    <app-icon
+      name="search"
+      class="pointer-events-none absolute top-1/2 left-4 size-[18px]! -translate-y-1/2 text-neutral-500"
+    />
+    <input
+      #campo
+      type="search"
+      enterkeyhint="search"
+      class="h-11 w-full rounded-full border border-transparent bg-neutral-100 pr-4 pl-11 text-[15px] text-neutral-900 transition-colors outline-none placeholder:text-neutral-500 hover:bg-neutral-200/70 focus:border-neutral-300 focus:bg-white focus:ring-4 focus:ring-neutral-100"
+      [placeholder]="rotulos.buscaPlaceholder"
+      [value]="valor()"
+      (input)="digitar(campo.value)"
+    />
+  </label>
+</form>

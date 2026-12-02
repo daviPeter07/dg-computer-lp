@@ -1,0 +1,11 @@
+<button
+  type="button"
+  class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold transition-[filter] outline-none hover:brightness-[0.92] focus-visible:ring-2 focus-visible:ring-offset-2 active:brightness-[0.85]"
+  [class]="classe()"
+  [style.background-color]="dados.cor().solida"
+  [style.color]="dados.cor().sobre"
+  (click)="adicionar()"
+>
+  <app-icon name="plus" class="size-5!" />
+  {{ texto.adicionar }}
+</button>

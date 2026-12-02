@@ -1,9 +1,10 @@
 import { Routes } from '@angular/router';
 
-import { TipoItem } from './data/item';
+import { TIPO_NA_URL } from './data/constantes';
+import { TipoItem } from './data/modelos';
 
 const item = (tipo: TipoItem) => ({
-  path: `${tipo}/:id`,
+  path: `${TIPO_NA_URL[tipo]}/:id`,
   title: 'Loja',
   data: { tipo },
   loadComponent: () => import('./detalhe/detalhe').then((m) => m.Detalhe),
@@ -19,6 +20,6 @@ export const lojaRoutes: Routes = [
     },
     loadComponent: () => import('./lista/lista').then((m) => m.Lista),
   },
-  item('produto'),
-  item('servico'),
+  item('product'),
+  item('service'),
 ];

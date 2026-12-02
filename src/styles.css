@@ -1,6 +1,10 @@
 @import '@fontsource-variable/unbounded';
 @import '@fontsource-variable/instrument-sans';
 @import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
 @import 'tailwindcss';
 
 @theme inline {
@@ -175,14 +179,49 @@
       no-repeat right center / 1rem;
   }
 
-  .menu-lateral {
+  /* Área da loja: mesma fonte da loja do Operis */
+  .loja {
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  }
+  .loja :is(h1, h2, h3) {
+    font-family: inherit;
+  }
+  .link-loja {
+    @apply cursor-pointer rounded-sm text-sm font-medium text-neutral-700 underline underline-offset-4 outline-none hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-neutral-400;
+  }
+  .opcao-filtro {
+    @apply flex cursor-pointer items-center gap-3 rounded-md px-1 py-1.5 text-sm text-neutral-800 hover:bg-neutral-50;
+  }
+  .opcao-filtro.desativada {
+    @apply cursor-not-allowed text-neutral-400 hover:bg-transparent;
+  }
+  .faixa-preco {
+    @apply grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 rounded-md px-1 py-1.5 text-sm;
+  }
+  .moeda-campo {
+    @apply pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-neutral-500;
+  }
+  .campo-preco {
+    @apply h-10 w-full rounded-md border border-neutral-300 bg-white pr-2 pl-9 text-sm tabular-nums outline-none placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200;
+  }
+  .grade-loja {
+    @apply grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:gap-y-10 2xl:grid-cols-4;
+  }
+  .link-trilha {
+    @apply rounded-sm outline-none hover:text-neutral-900 hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-neutral-400;
+  }
+  .passo-sacola {
+    @apply flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-neutral-300 text-neutral-800 transition-colors outline-none hover:border-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* Painel do componente app-folha */
+  .folha {
     position: fixed;
-    inset: 0 0 0 auto;
-    width: min(85vw, 24rem);
     max-width: none;
-    height: 100dvh;
     max-height: none;
-    translate: 2.5rem 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
     opacity: 0;
     transition:
       translate 0.2s ease-in-out,
@@ -190,15 +229,64 @@
       overlay 0.2s allow-discrete,
       display 0.2s allow-discrete;
   }
-  .menu-lateral[open] {
+  .folha[data-lado='direita'] {
+    inset: 0 0 0 auto;
+    width: min(85vw, 24rem);
+    height: 100dvh;
+    translate: 100% 0;
+  }
+  .folha[data-lado='baixo'] {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-radius: 0.75rem 0.75rem 0 0;
+    translate: 0 100%;
+  }
+  .folha[data-lado='adaptavel'] {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-radius: 0.75rem 0.75rem 0 0;
+    translate: 0 100%;
+    @variant md {
+      inset: 0 0 0 auto;
+      width: 28rem;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      translate: 100% 0;
+    }
+  }
+  .folha[open] {
+    display: flex;
+    flex-direction: column;
     translate: 0 0;
     opacity: 1;
     @starting-style {
-      translate: 2.5rem 0;
       opacity: 0;
     }
   }
-  .menu-lateral::backdrop {
+  .folha[open][data-lado='direita'] {
+    @starting-style {
+      translate: 100% 0;
+    }
+  }
+  .folha[open][data-lado='baixo'] {
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+  .folha[open][data-lado='adaptavel'] {
+    @starting-style {
+      translate: 0 100%;
+    }
+    @variant md {
+      @starting-style {
+        translate: 100% 0;
+      }
+    }
+  }
+  .folha::backdrop {
     background: rgb(0 0 0 / 40%);
     backdrop-filter: blur(4px);
   }

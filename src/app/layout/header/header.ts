@@ -1,35 +1,31 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { whatsappLink } from '../../core/whatsapp';
 import { DgLogo } from '../../shared/ui/dg-logo/dg-logo';
+import { Folha } from '../../shared/ui/folha/folha';
 import { Icon } from '../../shared/ui/icon/icon';
 import { navegacao } from '../navegacao';
 
 @Component({
   selector: 'app-header',
-  imports: [DgLogo, Icon, RouterLink, RouterLinkActive],
+  imports: [DgLogo, Folha, Icon, RouterLink, RouterLinkActive],
   templateUrl: './header.html',
 })
 export class Header {
   protected readonly navegacao = navegacao;
   protected readonly whatsapp = whatsappLink();
-  protected readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
+  protected readonly menuAberto = signal(false);
 
   constructor() {
-    // Também fecha ao usar o botão voltar do navegador.
+    // Fecha ao navegar, inclusive pelo botão voltar do navegador.
     inject(Router)
       .events.pipe(
         filter((e) => e instanceof NavigationStart),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.fechar());
-  }
-
-  protected fechar() {
-    const menu = this.menu().nativeElement;
-    if (menu.open) menu.close();
+      .subscribe(() => this.menuAberto.set(false));
   }
 }
