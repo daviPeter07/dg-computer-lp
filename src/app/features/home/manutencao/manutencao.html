@@ -1,0 +1,46 @@
+<div
+  role="tablist"
+  aria-label="Tipos de manutenção"
+  aria-orientation="vertical"
+  class="flex flex-col"
+>
+  @for (m of manutencoes; track m.titulo) {
+    <button
+      type="button"
+      role="tab"
+      [id]="'aba-' + $index"
+      aria-controls="painel-manutencao"
+      [attr.aria-selected]="aba() === $index"
+      [tabindex]="aba() === $index ? 0 : -1"
+      class="flex cursor-pointer flex-col items-start gap-2 border-b border-border py-5 text-left transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      [class]="aba() === $index ? 'text-foreground' : 'text-foreground/60'"
+      (click)="aba.set($index)"
+      (keydown)="navegarAbas($event)"
+    >
+      <span class="flex items-center gap-3 font-display text-xl font-medium sm:text-2xl">
+        <span
+          aria-hidden="true"
+          class="h-5 w-1.5 shrink-0 rounded-full transition-colors"
+          [class]="aba() === $index ? 'bg-dg-orange' : 'bg-border'"
+        ></span>
+        {{ m.titulo }}
+      </span>
+      <span class="pl-[1.125rem] text-base text-muted-foreground">{{ m.texto }}</span>
+    </button>
+  }
+</div>
+<div
+  id="painel-manutencao"
+  role="tabpanel"
+  [attr.aria-labelledby]="'aba-' + aba()"
+  class="relative min-h-72 overflow-hidden rounded-2xl"
+>
+  @for (m of [manutencoes[aba()]]; track m.titulo) {
+    <img
+      [ngSrc]="m.imagem"
+      [alt]="m.titulo"
+      fill
+      class="[animation:fade-zoom-in_500ms_ease-out] object-cover"
+    />
+  }
+</div>

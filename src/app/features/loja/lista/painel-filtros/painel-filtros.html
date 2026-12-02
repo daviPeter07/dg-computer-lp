@@ -1,0 +1,48 @@
+@if (facetas(); as f) {
+  <div class="space-y-7">
+    @if (comServicos()) {
+      <app-filtro-tipo
+        [opcoes]="f.kinds"
+        [selecionados]="filtros().kinds"
+        [cor]="cor()"
+        (alternou)="tipo($event)"
+      />
+    }
+    <app-grupo-facetas
+      [titulo]="texto.categoria"
+      [opcoes]="f.categories"
+      [selecionados]="filtros().categories"
+      [cor]="cor()"
+      (alternou)="categoria($event)"
+    />
+    <app-grupo-facetas
+      [titulo]="texto.marca"
+      [opcoes]="f.brands"
+      [selecionados]="filtros().brands"
+      [cor]="cor()"
+      (alternou)="marca($event)"
+    />
+    <app-filtro-preco
+      [preco]="f.price"
+      [valor]="filtros().price"
+      [cor]="cor()"
+      (mudou)="preco($event)"
+    />
+  </div>
+} @else {
+  <div aria-hidden="true" class="space-y-7">
+    @for (grupo of esqueleto; track $index) {
+      <div>
+        <div class="h-4 w-24 animate-pulse rounded-md bg-neutral-100"></div>
+        <div class="mt-4 space-y-3.5">
+          @for (opcao of grupo; track opcao) {
+            <div class="flex items-center gap-2.5">
+              <div class="size-4 shrink-0 animate-pulse rounded-md bg-neutral-100"></div>
+              <div class="h-4 w-2/3 animate-pulse rounded-md bg-neutral-100"></div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

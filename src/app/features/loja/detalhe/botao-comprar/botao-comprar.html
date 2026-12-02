@@ -1,0 +1,11 @@
+<a
+  target="_blank"
+  rel="noopener noreferrer"
+  class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border bg-white font-semibold text-neutral-900 transition-colors outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-offset-2 active:bg-neutral-100"
+  [class]="classe()"
+  [href]="link()"
+  [style.border-color]="dados.cor().solida"
+>
+  <app-icon name="shopping-bag" class="size-5!" />
+  {{ texto.comprarAgora }}
+</a>

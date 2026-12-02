@@ -1,0 +1,154 @@
+<section class="dark relative isolate overflow-hidden bg-background text-foreground">
+  <app-grid-pattern
+    class="-z-10 [mask-image:radial-gradient(900px_circle_at_75%_40%,white,transparent)]"
+  />
+  <div
+    class="container-site grid items-center gap-14 pt-16 pb-20 md:pt-24 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:pb-28"
+  >
+    <div class="flex flex-col gap-7">
+      <app-eyebrow>Assistência técnica em Manaus</app-eyebrow>
+      <h1
+        aria-label="Computador parado é prejuízo."
+        class="text-[2.1rem] leading-[1.02] font-medium tracking-tight min-[400px]:text-[2.6rem] sm:text-6xl xl:text-7xl"
+      >
+        @for (palavra of titulo; track $index) {
+          <span
+            aria-hidden="true"
+            class="inline-block [animation:word-in_900ms_cubic-bezier(.22,1,.36,1)_both]"
+            [style.animation-delay]="$index * 70 + 'ms'"
+            >{{ palavra }}</span>{{ ' ' }}
+        }
+      </h1>
+      <p class="max-w-xl text-lg text-muted-foreground">
+        Manutenção de PCs e notebooks, suporte de TI para empresas, redes e PC Gamer montado na
+        bancada. A DG Computer coloca a sua máquina de volta ao trabalho.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a routerLink="/contato" class="btn btn-laranja h-12 px-5 text-base">
+          Falar com a DG
+          <app-icon name="arrow-right" />
+        </a>
+        <a routerLink="/" fragment="servicos" class="btn btn-contorno h-12 px-5 text-base"
+          >Conhecer os serviços</a
+        >
+      </div>
+    </div>
+
+    <div class="relative mx-auto flex w-full max-w-sm flex-col items-center gap-8 lg:max-w-none">
+      <app-dg-mark animated class="h-56 text-white sm:h-72 lg:h-80" />
+      <dl
+        class="w-full max-w-sm divide-y divide-border rounded-xl border border-border bg-card/70 font-mono text-xs backdrop-blur"
+      >
+        @for (item of status; track item.rotulo) {
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="text-muted-foreground">{{ item.rotulo }}</dt>
+            <dd class="text-right">{{ item.valor }}</dd>
+          </div>
+        }
+        <div class="flex items-center justify-between gap-4 px-4 py-3">
+          <dt class="text-muted-foreground">Telefone</dt>
+          <dd>
+            <a [href]="contato.telefoneHref" class="text-dg-orange hover:underline">{{
+              contato.telefone
+            }}</a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="overflow-hidden border-y border-dg-ink bg-dg-orange py-3 text-dg-ink">
+  <app-marquee [repeat]="3" class="[--duration:38s] [--gap:2.5rem]">
+    <ng-template>
+      @for (item of faixa; track item) {
+        <span class="flex items-center gap-10 font-display text-sm font-medium sm:text-base">
+          {{ item }}
+          <span aria-hidden="true" class="h-4 w-1.5 rounded-full bg-dg-ink"></span>
+        </span>
+      }
+    </ng-template>
+  </app-marquee>
+</div>
+
+<section id="servicos" class="scroll-mt-20 py-20 md:py-28">
+  <div class="container-site">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-2xl">
+        <app-eyebrow>Principais serviços</app-eyebrow>
+        <h2 class="mt-4 text-3xl leading-tight font-medium tracking-tight sm:text-5xl">
+          Do conserto à consultoria
+        </h2>
+      </div>
+      <p class="max-w-sm text-muted-foreground">
+        Uma só equipe para cuidar do computador da sua casa e da infraestrutura da sua empresa.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      @for (s of servicos; track s.titulo) {
+        <article
+          [appReveal]="$index * 80"
+          class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
+        >
+          <div class="relative aspect-[4/3] overflow-hidden">
+            <img
+              [ngSrc]="s.imagem"
+              alt=""
+              fill
+              class="object-cover transition duration-500 group-hover:scale-105"
+            />
+          </div>
+          <div class="flex flex-1 flex-col gap-2 p-5">
+            <h3 class="text-lg font-medium">{{ s.titulo }}</h3>
+            <p class="text-sm text-muted-foreground">{{ s.resumo }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="bg-dg-paper py-20 md:py-28">
+  <div class="container-site">
+    <app-eyebrow>Manutenção</app-eyebrow>
+    <h2 class="mt-4 mb-12 max-w-3xl text-3xl leading-tight font-medium tracking-tight sm:text-5xl">
+      O que acontece na bancada
+    </h2>
+
+    <app-manutencao />
+  </div>
+</section>
+
+<section class="py-20 md:py-28">
+  <div class="container-site grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+    <div>
+      <app-eyebrow>Por que a DG</app-eyebrow>
+      <h2 class="mt-4 text-3xl leading-tight font-medium tracking-tight sm:text-5xl">
+        Você cuida do negócio, a gente cuida das máquinas
+      </h2>
+      <a
+        routerLink="/sobre"
+        class="mt-8 inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline"
+      >
+        Conheça a DG Computer
+        <app-icon name="arrow-right" />
+      </a>
+    </div>
+    <dl
+      class="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2"
+    >
+      @for (d of diferenciais; track d.titulo) {
+        <div class="flex flex-col gap-3 bg-background p-7">
+          <dt class="flex items-center gap-3 font-display text-lg font-medium">
+            <span aria-hidden="true" class="led h-4 w-1.5"></span>
+            {{ d.titulo }}
+          </dt>
+          <dd class="text-muted-foreground">{{ d.texto }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</section>
+
+<app-cta-atendimento />

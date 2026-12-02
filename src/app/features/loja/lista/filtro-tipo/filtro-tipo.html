@@ -1,0 +1,24 @@
+<fieldset>
+  <legend class="text-sm font-semibold text-neutral-900">{{ texto.tipo }}</legend>
+  <ul class="mt-2 space-y-0.5">
+    @for (opcao of opcoes(); track opcao.kind) {
+      @let marcado = selecionados().includes(opcao.kind);
+      @let desativado = opcao.count === 0 && !marcado;
+      <li>
+        <label class="opcao-filtro" [class.desativada]="desativado">
+          <input
+            type="checkbox"
+            class="size-4 shrink-0 cursor-pointer rounded border-neutral-400 disabled:cursor-not-allowed"
+            [style.accent-color]="cor().solida"
+            [checked]="marcado"
+            [disabled]="desativado"
+            (change)="alternou.emit(opcao.kind)"
+          />
+          <app-icon [name]="tipos[opcao.kind].icone" />
+          <span class="min-w-0 flex-1 truncate">{{ tipos[opcao.kind].plural }}</span>
+          <span class="text-xs text-neutral-500 tabular-nums">{{ opcao.count }}</span>
+        </label>
+      </li>
+    }
+  </ul>
+</fieldset>

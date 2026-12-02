@@ -1,0 +1,17 @@
+@if (dados.loja()?.logo_url; as logo) {
+  <span
+    aria-hidden="true"
+    class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-white"
+  >
+    <img [src]="logo" alt="" class="size-full object-cover" />
+  </span>
+} @else {
+  <span
+    aria-hidden="true"
+    class="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+    [style.background-color]="dados.cor().solida"
+    [style.color]="dados.cor().sobre"
+  >
+    {{ iniciais() }}
+  </span>
+}

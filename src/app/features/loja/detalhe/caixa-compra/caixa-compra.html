@@ -1,0 +1,29 @@
+@let i = item();
+@if (dados.comServicos() || i.best_seller) {
+  <p class="mb-3 flex flex-wrap items-center gap-2">
+    @if (dados.comServicos()) {
+      <app-selo-tipo [tipo]="i.kind" />
+    }
+    @if (i.best_seller) {
+      <app-fita-mais-vendido class="rounded-md px-2.5 py-1" />
+    }
+  </p>
+}
+@if (i.brand) {
+  <p class="text-sm font-medium text-neutral-600">{{ i.brand }}</p>
+}
+<h1 class="mt-1 text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">
+  {{ i.name }}
+</h1>
+@if (i.ref) {
+  <p class="mt-2 text-sm text-neutral-500">{{ texto.ref }} {{ i.ref }}</p>
+}
+<p class="mt-5 text-3xl font-semibold tracking-tight">{{ i.price | currency: 'BRL' }}</p>
+<div class="mt-6" [id]="idBotoes">
+  <app-botao-adicionar [item]="i" />
+  <app-botao-comprar [item]="i" class="mt-3 block" />
+  <p class="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-neutral-500">
+    <app-icon name="whatsapp" class="size-3.5! text-[#25d366]" />
+    {{ texto.dicaCompra }}
+  </p>
+</div>

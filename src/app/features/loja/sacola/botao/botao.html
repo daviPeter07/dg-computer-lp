@@ -1,0 +1,18 @@
+<button
+  type="button"
+  class="relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-300 text-neutral-800 transition-colors outline-none hover:border-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-1"
+  [attr.aria-label]="texto.abrir(sacola.quantidade())"
+  (click)="sacola.aberta.set(true)"
+>
+  <app-icon name="shopping-bag" class="size-5!" />
+  @if (sacola.quantidade() > 0) {
+    <span
+      aria-hidden="true"
+      class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold tabular-nums shadow-sm"
+      [style.background-color]="dados.cor().solida"
+      [style.color]="dados.cor().sobre"
+    >
+      {{ sacola.quantidade() }}
+    </span>
+  }
+</button>

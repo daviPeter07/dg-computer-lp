@@ -1,37 +1,63 @@
-# DG Computer — site institucional e loja (vitrine)
+# DG Computer: site institucional
 
-Next.js 16 (App Router, Cache Components) + Tailwind 4 + shadcn/ui (Base UI), Magic UI e React Bits.
+Angular 22 (componentes standalone, signals, pré-renderização estática) + Tailwind CSS 4.
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:3000
-pnpm build && pnpm start
+pnpm dev        # http://localhost:4200
+pnpm build      # gera dist/dg-computer-lp/browser
+pnpm lint       # ESLint com as regras do Angular
+pnpm format     # Prettier
+pnpm check      # formatação, lint e build
 ```
+
+## Organização
+
+```
+src/app/
+  core/          dados da empresa, link do WhatsApp e SEO (usados no site todo)
+  layout/        cabeçalho, rodapé e itens do menu
+  shared/
+    ui/          componentes visuais usados em mais de uma página
+    directives/  diretiva de animação ao rolar
+    util/        funções pequenas usadas em mais de um lugar
+  features/      uma pasta por página: componente (.ts + .html) e dados (*.data.ts)
+    loja/
+      data/      modelo do item, API do Operis e estado do catálogo
+      ui/        cartão e foto do item
+      lista/     página /loja
+      detalhe/   páginas /loja/produto/:id e /loja/servico/:id
+```
+
+Regra: o que é usado em um lugar só fica na pasta dele. Só sobe para `core` ou `shared` quando passa a ser usado em mais de um.
 
 ## Páginas
 
 | Rota | Conteúdo |
 | --- | --- |
-| `/` | Início: serviços, manutenção, destaques do estoque, diferenciais |
-| `/sobre` | Quem somos, áreas de atuação, diferenciais, portfólio de sites |
+| `/` | Início: serviços, manutenção e diferenciais |
+| `/sobre` | Quem somos, áreas de atuação, diferenciais e portfólio de sites |
 | `/historia` | Linha do tempo e montagens de PC Gamer |
-| `/produtos` | Produtos do ERP agrupados por categoria |
-| `/loja` e `/loja/[slug]` | Loja **somente para consulta** (busca, filtros, detalhe). Sem carrinho nem pagamento; a compra é pelo WhatsApp |
+| `/loja` | Produtos e serviços do Operis, com busca, filtros e sacola |
+| `/loja/produto/:id` e `/loja/servico/:id` | Página do item, com "Adicionar ao carrinho" e "Comprar agora" |
 | `/faq` | Perguntas frequentes |
-| `/contato` | Canais, mapa e formulário que abre o WhatsApp com a mensagem pronta |
+| `/contato` | Canais, mapa e formulário |
 
-## Integração com o ERP de estoque
+Telefone, endereço e redes ficam em `src/app/core/empresa.ts`.
 
-Toda a leitura de produtos passa por `src/lib/erp/client.ts`.
+O formulário de contato não tem servidor: o botão Enviar abre o WhatsApp da DG com a mensagem escrita.
 
-- Sem `ERP_API_URL`, o site usa os dados de demonstração de `src/lib/erp/demo.ts` e mostra o aviso "Dados de demonstração".
-- Com `ERP_API_URL`, faz `GET {ERP_API_URL}/produtos?ativos=true` (com `Authorization: Bearer ERP_API_TOKEN`, se definido). Ajuste a interface `ProdutoErp` e a função `mapearProduto` aos campos reais do ERP, e o mapa `gruposParaCategoria` aos grupos cadastrados nele.
-- O catálogo fica em cache (`cacheLife("minutes")`, tag `erp-catalogo`). Para atualizar na hora quando o estoque mudar, configure o ERP para chamar:
+## Loja
 
-  ```bash
-  curl -X POST https://SEU-DOMINIO/api/estoque/revalidar -H "x-webhook-secret: $ERP_WEBHOOK_SECRET"
-  ```
+A loja segue a loja Clássica do Operis (mesmos textos, filtros, sacola e regras), portada para Angular em `src/app/features/loja`.
 
-- Fotos hospedadas pelo ERP: defina `ERP_IMAGE_HOST` para liberar o domínio no `next/image`.
+- **Dados:** API pública do Operis (`data/operis-api.ts`), sem chave. Nome, cor e logo da loja também vêm de lá.
+- **Lista:** busca, filtros e contagens são feitos pela API, como no Operis. Os filtros ficam na URL (`?busca=`, `?categorias=`, `?marcas=`, `?tipo=`, `?preco=`, `?ordem=`).
+- **Sacola:** fica no navegador (`localStorage`, mesma chave do Operis) e confere os preços com a API ao abrir. O pedido vai numa única mensagem para o WhatsApp do site (`core/empresa.ts`), não para o número configurado no Operis.
+- **SEO:** o build pré-renderiza a lista e cada item; no navegador, tudo é buscado de novo, então os preços ficam atuais. Item criado depois do build abre normalmente, mas só ganha HTML próprio no build seguinte. Se o Operis estiver fora do ar no build, o site é publicado sem esse HTML.
 
-Veja `.env.example`.
+## Publicação
+
+Na Vercel, o `vercel.json` já define o build estático e gera o `404.html` a partir de `index.csr.html`.
+
+Em outra hospedagem, publique `dist/dg-computer-lp/browser` e sirva `index.csr.html`, com status 404, para endereços que não existem.

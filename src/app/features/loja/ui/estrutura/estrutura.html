@@ -1,0 +1,48 @@
+<aside aria-label="Avisos da loja">
+  <p
+    class="px-4 py-2 text-center text-xs font-medium sm:text-[13px]"
+    [style.background-color]="dados.cor().solida"
+    [style.color]="dados.cor().sobre"
+  >
+    {{ dados.comServicos() ? texto.avisoComServicos : texto.aviso }}
+  </p>
+</aside>
+
+<header class="sticky top-16 z-30 border-b border-neutral-200 bg-white">
+  <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+    <app-busca [texto]="busca()" class="min-w-0 flex-1 md:mx-auto md:max-w-xl" />
+    <app-botao-sacola />
+  </div>
+</header>
+
+<div class="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-8 lg:pt-8">
+  <ng-content />
+</div>
+
+<app-feito-com-operis />
+
+<footer class="border-t border-neutral-200 bg-neutral-50">
+  <div
+    class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8"
+  >
+    <div class="flex items-center gap-3">
+      <app-monograma />
+      <div>
+        <p class="font-semibold">{{ dados.nome() }}</p>
+        <p class="text-sm text-neutral-600">{{ texto.rodapePedido }}</p>
+      </div>
+    </div>
+    <a
+      [href]="contato()"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium transition-colors outline-none hover:border-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400"
+    >
+      <app-icon name="whatsapp" class="text-[#25d366]" />
+      {{ texto.falar }}
+    </a>
+  </div>
+</footer>
+
+<app-painel-sacola />
+<app-aviso />
