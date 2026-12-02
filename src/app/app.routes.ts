@@ -1,16 +1,21 @@
 import { Routes } from '@angular/router';
 
-import { contato } from './core/site';
+import { contato } from './core/empresa';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', loadComponent: () => import('./pages/home').then((m) => m.HomePage) },
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/home/home').then((m) => m.Home),
+  },
   {
     path: 'sobre',
     title: 'Sobre',
     data: {
-      descricao: 'Conheça a DG Computer: manutenção, suporte de TI, redes, consultoria e design gráfico em Manaus.',
+      descricao:
+        'Conheça a DG Computer: manutenção, suporte de TI, redes, consultoria e design gráfico em Manaus.',
     },
-    loadComponent: () => import('./pages/sobre').then((m) => m.SobrePage),
+    loadComponent: () => import('./features/sobre/sobre').then((m) => m.Sobre),
   },
   {
     path: 'historia',
@@ -19,19 +24,20 @@ export const routes: Routes = [
       descricao:
         'Como a DG Computer saiu da bancada de manutenção em Manaus para o suporte de TI, o design e o PC Gamer.',
     },
-    loadComponent: () => import('./pages/historia').then((m) => m.HistoriaPage),
+    loadComponent: () => import('./features/historia/historia').then((m) => m.Historia),
   },
   {
     path: 'loja',
-    title: 'Loja',
-    data: { descricao: 'Loja da DG Computer, em Manaus.' },
-    loadComponent: () => import('./pages/loja').then((m) => m.LojaPage),
+    loadChildren: () => import('./features/loja/loja.routes').then((m) => m.lojaRoutes),
   },
   {
     path: 'faq',
     title: 'Perguntas frequentes',
-    data: { descricao: 'Horários, endereço, atendimento a domicílio, orçamento e PC Gamer na DG Computer.' },
-    loadComponent: () => import('./pages/faq').then((m) => m.FaqPage),
+    data: {
+      descricao:
+        'Horários, endereço, atendimento a domicílio, orçamento e PC Gamer na DG Computer.',
+    },
+    loadComponent: () => import('./features/faq/faq').then((m) => m.Faq),
   },
   {
     path: 'contato',
@@ -39,11 +45,11 @@ export const routes: Routes = [
     data: {
       descricao: `Fale com a DG Computer: ${contato.telefone}, ${contato.email}. ${contato.endereco}, ${contato.cidade}.`,
     },
-    loadComponent: () => import('./pages/contato').then((m) => m.ContatoPage),
+    loadComponent: () => import('./features/contato/contato').then((m) => m.Contato),
   },
   {
     path: '**',
     title: 'Página não encontrada',
-    loadComponent: () => import('./pages/not-found').then((m) => m.NotFoundPage),
+    loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
   },
 ];

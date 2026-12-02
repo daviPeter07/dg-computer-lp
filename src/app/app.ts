@@ -2,20 +2,14 @@ import { ViewportScroller } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { SiteFooter } from './layout/site-footer';
-import { SiteHeader } from './layout/site-header';
+import { Footer } from './layout/footer/footer';
+import { Header } from './layout/header/header';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SiteFooter, SiteHeader],
+  imports: [Footer, Header, RouterOutlet],
   host: { class: 'flex min-h-dvh flex-col' },
-  template: `
-    <app-site-header class="sticky top-0 z-50 block" />
-    <main id="conteudo" class="flex-1">
-      <router-outlet />
-    </main>
-    <app-site-footer />
-  `,
+  templateUrl: './app.html',
 })
 export class App {
   constructor() {
