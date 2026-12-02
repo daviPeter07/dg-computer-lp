@@ -1,0 +1,41 @@
+# DG Computer
+
+> A DG Computer é uma empresa de informática em Manaus (AM). Faz manutenção de computadores e notebooks, suporte de TI e redes para empresas, consultoria de informática, montagem de PC Gamer, design gráfico e criação de sites. Atende na loja, no Coroado, e a domicílio em Manaus.
+
+O site está em português do Brasil.
+
+## Contato
+
+- Endereço: Rua Paulo Lopes, B23 - Coroado, Manaus - AM, CEP 69080-340 ([mapa](https://maps.app.goo.gl/45BvrHoVqrf7XUQ2A))
+- Telefone e WhatsApp: (92) 99986-5111
+- E-mail: info@dgcomputer.com.br
+- Horário: segunda a sábado, das 8h às 18h
+- Instagram: [@dg_computer](https://www.instagram.com/dg_computer/)
+
+## Serviços
+
+- Manutenção de computadores: preventiva e corretiva, upgrades (como troca de HD por SSD) e regravação de BIOS, em desktops e notebooks.
+- Suporte de TI: configuração e gerenciamento de computadores e redes ethernet e wireless para empresas.
+- Consultoria de informática: planejamento de TI para a empresa gastar menos e parar menos.
+- PC Gamer: montagem em várias configurações e gerações, de acordo com os jogos e o orçamento do cliente.
+- Design gráfico: logomarcas, flyers, banners e identidade visual.
+- Sites: sites institucionais para pequenas e médias empresas.
+
+## Como funciona
+
+- Orçamento: primeiro é feito o diagnóstico do equipamento; o serviço só começa depois que o cliente aprova o orçamento.
+- Compras: o cliente escolhe os itens na loja do site e finaliza o pedido pelo WhatsApp. Não há pagamento pelo site.
+- Garantia: o prazo varia conforme o produto ou serviço e é informado na compra ou no orçamento.
+
+## Páginas
+
+- [Início](https://www.dgcomputer.com.br/): serviços, manutenção e diferenciais.
+- [Sobre](https://www.dgcomputer.com.br/sobre): quem somos, áreas de atuação e portfólio de sites.
+- [História](https://www.dgcomputer.com.br/historia): trajetória da empresa e montagens de PC Gamer.
+- [Loja](https://www.dgcomputer.com.br/loja): produtos e serviços com preços atualizados, busca e filtros.
+- [Perguntas frequentes](https://www.dgcomputer.com.br/faq)
+- [Contato](https://www.dgcomputer.com.br/contato): canais, mapa e formulário.
+
+## Opcional
+
+- [Operis](https://www.dgcomputer.com.br/operis/llms.txt): sistema de gestão online em que funciona a loja da DG Computer.
